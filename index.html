@@ -149,6 +149,17 @@ body:has(.screen.intro){background:#0e0b20}
 .note-from{margin:8px 0 14px;text-align:right;font:13px/26px var(--pixel);color:#544d63}
 .note-close{display:block;width:100%;height:46px;border:2px solid #211a34;border-radius:10px;background:#211a34;color:#fff9e9;font-size:15px;font-weight:800;cursor:pointer}
 @keyframes note-open{from{opacity:0;transform:translateY(24px) rotate(4deg) scale(.9)}to{opacity:1;transform:rotate(-1.5deg)}}
+
+.result .big-note{position:absolute;left:118px;top:560px;width:124px;height:112px;z-index:5;animation:note-fly 760ms 1250ms cubic-bezier(.25,.8,.35,1.15) both}
+.result .note-card{position:relative;display:grid;align-content:center;justify-items:center;gap:4px;width:100%;height:100%;padding:14px 8px 8px;border:3px solid #211a34;background:#fff4b8;background-image:repeating-linear-gradient(transparent 0 17px,#eadb9b 17px 18px);color:#211a34;box-shadow:5px 6px 0 rgba(20,12,40,.38);transform:rotate(4deg);transform-origin:100% 0;cursor:pointer;transition:transform 420ms cubic-bezier(.3,.8,.3,1.1),box-shadow 420ms;animation:note-breathe 2.6s 2.2s ease-in-out infinite}
+.result .note-card:before{content:'';position:absolute;left:50%;top:-11px;width:54px;height:17px;margin-left:-27px;background:#ff9eb3;border:2px solid #211a34;transform:rotate(-4deg)}
+.result .note-card b{font:17px/1.1 var(--pixel);color:#a92f61}
+.result .note-card span{font-size:12px;font-weight:800;line-height:16px;text-align:center}
+.result .note-card em{margin-top:4px;padding:3px 9px;border-radius:99px;background:#211a34;color:#fff4b8;font-style:normal;font-size:11px;font-weight:800}
+.result .note-card:focus-visible{outline:3px solid #f94a69;outline-offset:4px}
+.result .big-note.read .note-card{animation:none;transform:translate(106px,68px) rotate(8deg) scale(.42);box-shadow:3px 3px 0 rgba(20,12,40,.3)}
+@keyframes note-fly{0%{opacity:0;transform:translate(-120px,-250px) rotate(-40deg) scale(.4)}60%{opacity:1;transform:translate(6px,8px) rotate(6deg) scale(1.06)}80%{transform:translate(-2px,-2px) rotate(-2deg) scale(.98)}to{opacity:1;transform:none}}
+@keyframes note-breathe{0%,86%,100%{transform:rotate(4deg)}90%{transform:rotate(-2deg)}95%{transform:rotate(7deg)}}
 </style></head>
 <body><main id="mount"><div id="page"></div><p role="status" class="status" id="status"></p></main>
 <script type="module">
@@ -250,13 +261,14 @@ const screens={
  result:()=>{
    const r=model.result;
    return `${top('알바의 추천')}<div class="result-stack">
-     <div class="serve-stage">${pic('counter','scene pixel','계산대에 음식을 내놓는 양 알바')}<div class="serve-shadow" aria-hidden="true"></div>${pic(r.item,'serve-item pixel',r.item)}<div class="serve-hit" aria-hidden="true"></div><button class="food-note" type="button" data-action="note-open" aria-label="${markup(r.item)} 위에 붙은 알바의 쪽지 열기"><i></i></button><p class="note-hint" aria-hidden="true"><b>${markup(r.item)}</b> 위에<br>쪽지가 붙어 있어요</p></div>
+     <div class="serve-stage">${pic('counter','scene pixel','계산대에 음식을 내놓는 양 알바')}<div class="serve-shadow" aria-hidden="true"></div>${pic(r.item,'serve-item pixel',r.item)}<div class="serve-hit" aria-hidden="true"></div></div>
      <div class="result-reason">${pic('alba','pixel')}<p><strong>손님의 2026년은</strong><span>${markup((r.line||'참 바쁜 한 해였겠어요.').replace(/^\s*손님의\s*2026년은[,\s]*/,''))}</span><span>그럼 이거 가져가세요.</span></p></div>
      <article class="ticket">
        <div class="ticket-kicker"><span>수상한 편의점 · 오늘의 추천 상품</span><span>No.2026</span></div>
        <div class="producthero">${pic(r.item,'product-img pixel',r.item)}<div class="hero-text"><p class="name-top">${markup(r.top)}</p><h1 class="foodname">${markup(r.food)}</h1><p class="tagline">${markup(r.intro)}</p></div></div>
        <div class="info"><h2>원재료명</h2><dl class="ingredients">${ingredients(r)}</dl><div class="flavors">${meters(r)}</div></div>
      </article>
+     <div class="big-note" id="big-note"><button class="note-card" type="button" data-action="note-open" aria-label="알바가 붙여 둔 쪽지 열기"><b>알바의 쪽지</b><span>${markup(r.who)} 손님께</span><em>눌러서 읽기</em></button></div>
    </div><div class="actions">${primary('안녕히 계세요','data-go="gift"')}</div>
    <div class="note-sheet" id="note-sheet" hidden><div class="note-paper" role="dialog" aria-modal="true" aria-labelledby="note-to"><p class="note-to" id="note-to">${markup(r.who)} 손님께</p><p class="note-body">${markup(r.note)}</p><p class="note-from">수상한 편의점 야간 알바 드림</p><button type="button" class="note-close" data-action="note-close">쪽지 접기</button></div></div>`;
  },
@@ -319,6 +331,7 @@ function render(screen){
     };
     if(!reduceMotion)schedule(rotateItems,180);
   }
+  if(screen==='result'){const t=view.querySelector('.ticket'),n=$('big-note');const st=view.querySelector('.result-stack'),ac=view.querySelector('.result .actions');if(t&&n&&st&&ac)n.style.top=Math.min(t.offsetTop+t.offsetHeight-64,ac.offsetTop-st.offsetTop-112-10)+'px';}
   if(screen==='preview') storyboard($('export'));
   if(screen==='gift'){
     if(still!=='gift'&&!reduceMotion) schedule(()=>{$('farewell-line').textContent=farewell(model.result,model.story)},1460);
@@ -364,7 +377,7 @@ ${ITEM_GUIDE.slice().sort(()=>Math.random()-.5).map(([k,v])=>`  · ${k}: ${v}`).
 - intro: 상품 포장에 적힌 한 줄 카피, 20자 이내
 - ingredients: 정확히 3개. 손님 글에 나온 일을 '원재료'처럼. name은 14자 이내, pct는 정수이고 합이 100.
 - taste: {"단맛":0~5,"짠맛":0~5,"매운맛":0~5,"씁쓸함":0~5} 한 해의 감정에 맞춰 (기쁨=단맛, 고생=짠맛, 스트레스=매운맛, 아쉬움=씁쓸함)
-- note: 알바가 음식 위에 붙여 둔 쪽지. 150~180자, 4~5문장. 앞부분은 손님 글의 구체적인 일을 짚으며 올해 고생한 것을 다정하게 위로하고, 뒷부분은 2027년을 위한 덕담으로 마무리해. 다정하지만 살짝 수상한 존댓말, 손님 글에 없는 일은 지어내지 마.
+- note: 알바가 음식 위에 붙여 둔 쪽지. 100~130자, 딱 3문장. 앞부분은 손님 글의 구체적인 일을 짚으며 올해 고생한 것을 다정하게 위로하고, 뒷부분은 2027년을 위한 덕담으로 마무리해. 다정하지만 살짝 수상한 존댓말, 손님 글에 없는 일은 지어내지 마.
 - gift: 손님이 나갈 때 링티제로 1+1(레몬라임맛+복숭아맛)을 건네며 덧붙이는 말 한 문장, 30자 이내. 반드시 "힘내세요"로 끝내. 링티제로는 마시는 음료라서 "먹고"는 쓰지 말고, 같은 말을 두 번 반복하지 마. 예: "내년엔 헬스장 꼭 가요, 이거 마시고 힘내세요"
 - 글에 없는 사건은 지어내지 마. 과장과 비유는 괜찮아.
 - 욕설·비속어는 결과에 쓰지 말고 그때의 감정(짜증, 서러움, 지침)으로만 순하게 바꿔.
@@ -448,8 +461,8 @@ view.addEventListener('click',async e=>{
  if(target.dataset.go){render(target.dataset.go);return}
  const action=target.dataset.action;
  if(action==='tell'){tellStory();return}
- if(action==='note-open'){const sh=$('note-sheet');sh.hidden=false;view.querySelector('.food-note').classList.add('read');sh.querySelector('.note-close').focus();return}
- if(action==='note-close'){$('note-sheet').hidden=true;view.querySelector('.food-note').focus();return}
+ if(action==='note-open'){const sh=$('note-sheet');sh.hidden=false;$('big-note').classList.add('read');sh.querySelector('.note-close').focus();return}
+ if(action==='note-close'){$('note-sheet').hidden=true;view.querySelector('.note-card').focus();return}
  if(action==='example'){
    model.story=sample;$('story').value=sample;$('story').dispatchEvent(new Event('input',{bubbles:true}));$('story').focus();return;
  }
