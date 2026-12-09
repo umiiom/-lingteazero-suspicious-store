@@ -90,7 +90,7 @@ body:has(.screen.intro){background:#0e0b20}
 .result .result-reason{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start;animation:serve-line 270ms 680ms both}
 .result-reason img{width:40px;height:52px;margin-top:5px}
 .result-reason p{margin:0;padding:12px 14px;background:#a92f61;color:#fff9ee;border-radius:4px 14px 14px 14px;font-size:15px;font-weight:700;line-height:21px;word-break:keep-all}
-.result-reason p strong,.result-reason p span{display:block}
+.result-reason p strong,.result-reason p span{display:block;text-wrap:balance}
 .result .ticket{position:relative;inset:auto;margin:0;overflow:hidden;border-radius:12px;border-color:#4d416c;animation:serve-line 250ms 890ms both}
 .result .ticket-kicker{height:36px;background:#312754;color:var(--paper);border:0}
 .result .ticket-kicker span:last-child{color:var(--lime)}
@@ -262,7 +262,7 @@ const screens={
    const r=model.result;
    return `${top('알바의 추천')}<div class="result-stack">
      <div class="serve-stage">${pic('counter','scene pixel','계산대에 음식을 내놓는 양 알바')}<div class="serve-shadow" aria-hidden="true"></div>${pic(r.item,'serve-item pixel',r.item)}<div class="serve-hit" aria-hidden="true"></div></div>
-     <div class="result-reason">${pic('alba','pixel')}<p><strong>손님의 2026년은</strong><span>${markup((r.line||'참 바쁜 한 해였겠어요.').replace(/^\s*손님의\s*2026년은[,\s]*/,''))}</span><span>그럼 이거 가져가세요.</span></p></div>
+     <div class="result-reason">${pic('alba','pixel')}<p><strong>손님의 2026년은</strong><span>${markup((r.line||'참 바쁜 한 해였겠어요.').replace(/^\s*손님의\s*2026년은[,\s]*/,'').replace(/(\S+) (한) (해)/g,'$1\u00a0$2\u00a0$3').replace(/ (?=\S+$)/,'\u00a0'))}</span><span>그럼 이거 가져가세요.</span></p></div>
      <article class="ticket">
        <div class="ticket-kicker"><span>수상한 편의점 · 오늘의 추천 상품</span><span>No.2026</span></div>
        <div class="producthero">${pic(r.item,'product-img pixel',r.item)}<div class="hero-text"><p class="name-top">${markup(r.top)}</p><h1 class="foodname">${markup(r.food)}</h1><p class="tagline">${markup(r.intro)}</p></div></div>
