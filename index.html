@@ -62,7 +62,9 @@ body:has(.screen.intro){background:#0e0b20}
 .intro .locator{color:#c9bedb}
 .intro .street .sign{background:#221932;border-color:#635372}
 .intro .voice{background:#292047;color:#f2edf8}
-.intro .question:not([hidden]){animation:question-rise 340ms ease-out both}
+.intro .question:not([hidden]){animation:question-pop 720ms cubic-bezier(.2,.9,.25,1.25) both}.intro .question:not([hidden]) .q-face{animation:face-bob 2.4s 900ms ease-in-out infinite}
+@keyframes question-pop{0%{opacity:0;transform:translateY(46px) scale(.86)}55%{opacity:1;transform:translateY(-10px) scale(1.04)}78%{transform:translateY(3px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes face-bob{0%,100%{transform:none}50%{transform:translateY(-5px)}}
 @keyframes question-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
  .serve-stage{position:absolute;top:142px;left:0;width:390px;height:252px;overflow:hidden}
  .serve-stage .scene{display:block}
@@ -163,7 +165,7 @@ body:has(.screen.intro){background:#0e0b20}
 
 .voice .caret{display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;background:#f2edf8;animation:caret-blink .8s steps(1) infinite}
 @keyframes caret-blink{50%{opacity:0}}
-.intro .question{display:flex;align-items:center;gap:10px;font-size:32px;top:572px;left:18px}.intro .question[hidden]{display:none}
+.intro .question{display:flex;align-items:center;gap:10px;font-size:32px;top:600px;left:18px}.intro .question[hidden]{display:none}
 .intro .question .q-face{flex:0 0 auto;width:88px;height:77px}
 </style></head>
 <body><main id="mount"><div id="page"></div><p role="status" class="status" id="status"></p></main>
@@ -311,7 +313,7 @@ function render(screen){
     schedule(()=>typeLine($('voice'),monologue[1]),3000);
     schedule(()=>{
       typeLine($('voice'),monologue[2]);
-      schedule(()=>{$('intro-question').hidden=false},2400);
+      schedule(()=>{$('intro-question').hidden=false},1900);
     },6200);
   }
   if(screen==='write'&&entranceAnimated){
