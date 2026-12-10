@@ -232,7 +232,7 @@ function schedule(fn,ms){timers.push(setTimeout(fn,ms))}
 function announce(message){$('status').textContent=message;setTimeout(()=>{if($('status').textContent===message)$('status').textContent=''},3000)}
 function ingredients(r){return r.ingredients.map(i=>'<div><dt>'+markup(i.name)+'</dt><dd>'+i.pct+'%</dd></div>').join('')}
 function meters(r){return Object.entries(r.taste).map(([k,v])=>'<div class="flavor"><span>'+k+'</span><span class="meter" aria-label="'+v+' / 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')+'</span></div>').join('')}
-function receiptRows(r){return [[r.item,'무료'],['링티제로 레몬라임맛','2,900원'],['링티제로 복숭아맛','1+1']]}
+function receiptRows(r){return [[r.item,'무료'],['링티제로 레몬라임맛',''],['링티제로 복숭아맛','1+1']]}
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const entranceAnimated=still!=='write'&&!reduceMotion;
 const farewellByItem={
@@ -533,19 +533,19 @@ async function storyboard(canvas=document.createElement('canvas')){
 
  const grow=p=>Math.round(p*2.1);
  const receiptY=storyY+storyH+32;
- const artH=136+grow(97);
+ const artH=136+grow(72);
  const artY=receiptY+262+grow(24);
- const rowStep=42+grow(8);
- const rowStart=artY+artH+47;
- const ingredientTop=rowStart+2*rowStep+25;
- const ingredientHeading=ingredientTop+35;
- const ingredientSize=29+grow(2),ingredientLeading=35+grow(3);
- const ingredientEnd=ingredientHeading+ingredientLeading*r.ingredients.length+16;
- const tasteY=ingredientEnd+43;
- const totalY=tasteY+110+grow(8);
+ const rowStep=42+grow(14);
+ const rowStart=artY+artH+58;
+ const ingredientTop=rowStart+2*rowStep+36;
+ const ingredientHeading=ingredientTop+44;
+ const ingredientSize=29+grow(2),ingredientLeading=35+grow(8);
+ const ingredientEnd=ingredientHeading+ingredientLeading*r.ingredients.length+24;
+ const tasteY=ingredientEnd+56;
+ const totalY=tasteY+118+grow(12);
  const noteHeading=totalY+8+grow(4);
  const noteY=noteHeading+42;
- const noteSize=28+grow(3),noteLeading=39+grow(4);
+ const noteSize=28+grow(3),noteLeading=39+grow(7);
  font(noteSize);
  const noteLines=wrapped(x,'아까 가져오신 링티제로, 지금 1+1이에요. '+farewell(r,story),innerWidth);
  const receiptEnd=noteY+(noteLines.length-1)*noteLeading+38;
