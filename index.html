@@ -33,9 +33,11 @@ button.primary{height:52px;width:100%;padding:0 16px;border:0;border-radius:16px
 .gift-stage .gift-bottle{position:absolute;bottom:20px;width:34px;height:98px;animation:bottle-set 570ms cubic-bezier(.24,.7,.45,1) both}
 .gift-stage .lemon{left:77px;animation-delay:220ms}
 .gift-stage .peach{left:114px;animation-delay:510ms}
-.gift-line{position:absolute;top:280px;left:20px;right:20px;margin:0;padding:10px 12px;color:var(--paper);background:#35224e;border-left:2px solid var(--pink);border-radius:0 12px 12px 0;font-size:14px;line-height:19px;word-break:keep-all;animation:serve-line 230ms 980ms both}
-.gift-line strong{display:block;margin-bottom:4px;color:#ffbac6;font-weight:800}
-.gift-line span:not(:empty){display:block;animation:line-rise 200ms ease-out both}
+.gift-line{position:absolute;top:280px;left:20px;right:20px;margin:0;display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:start;animation:serve-line 230ms 980ms both}
+.gift-line img{width:40px;height:52px;margin-top:5px}
+.gift-line p{margin:0;padding:12px 14px;background:#a92f61;color:#fff9ee;border-radius:4px 14px 14px 14px;font-size:14px;font-weight:600;line-height:20px;word-break:keep-all}
+.gift-line strong{display:block;margin-bottom:4px;color:#fff9ee;font-weight:800}
+.gift-line span:not(:empty){display:block;color:#ffe3ec;animation:line-rise 200ms ease-out both}
 .promo{position:absolute;top:386px;left:20px;right:20px;height:104px;background:var(--lime);color:var(--ink);border:2px solid #100c22;border-radius:9px;overflow:hidden}
 .promo:after{content:'';position:absolute;right:0;top:0;height:100%;width:121px;background:var(--pink);z-index:0}
 .promocopy{position:absolute;left:13px;top:12px;z-index:2}
@@ -195,7 +197,7 @@ body:has(.screen.intro){background:#0e0b20}
 .result .result-stack::-webkit-scrollbar{display:none}
 .result .serve-stage>*{translate:0 calc(var(--cut)*-.4)}
 .preview canvas{height:calc(583.11px - var(--cut));width:calc((583.11px - var(--cut))*.5625);left:calc(50% - (583.11px - var(--cut))*.28125)}
-.gift.tight .promo{height:80px}.gift.tight .promocopy{transform:scale(.82);transform-origin:0 0}.gift.tight .promo .bottle{height:58px;width:20px;top:9px}.gift.tight .receipt .barcode{display:none}.gift.tight .gift-line{padding:8px 11px;font-size:13px;line-height:17px}
+.gift.tight .promo{height:80px}.gift.tight .promocopy{transform:scale(.82);transform-origin:0 0}.gift.tight .promo .bottle{height:58px;width:20px;top:9px}.gift.tight .receipt .barcode{display:none}.gift.tight .gift-line p{padding:9px 12px;font-size:13px;line-height:18px}
 </style></head>
 <body><main id="mount"><div id="page"></div><p role="status" class="status" id="status"></p></main>
 <script type="module">
@@ -261,7 +263,7 @@ function schedule(fn,ms){timers.push(setTimeout(fn,ms))}
 function announce(message){$('status').textContent=message;setTimeout(()=>{if($('status').textContent===message)$('status').textContent=''},3000)}
 function ingredients(r){return r.ingredients.map(i=>'<div><dt>'+markup(i.name)+'</dt><dd>'+i.pct+'%</dd></div>').join('')}
 function meters(r){return Object.entries(r.taste).map(([k,v])=>'<div class="flavor"><span>'+k+'</span><span class="meter" aria-label="'+v+' / 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')+'</span></div>').join('')}
-function receiptRows(r){return [[r.item,'무료'],['링티제로 레몬라임맛',''],['링티제로 복숭아맛','1+1']]}
+function receiptRows(r){return [[r.item,'무료'],['링티제로 레몬라임맛+복숭아맛','1+1']]}
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const entranceAnimated=still!=='write'&&!reduceMotion;
 const farewellByItem={
@@ -318,7 +320,7 @@ const screens={
        ${pic('bottle_lemon','gift-bottle lemon pixel','링티제로 레몬라임맛')}
        ${pic('bottle_peach','gift-bottle peach pixel','링티제로 복숭아맛')}
      </div>
-     <p class="gift-line"><strong>아, 손님! 아까 가져오신 링티제로,<br>지금 1+1이에요. 하나 더 챙겨 드릴게요.</strong><span id="farewell-line" aria-live="polite">${still==='gift'||reduceMotion?markup(farewell(r,model.story)):''}</span></p>
+     <div class="gift-line">${pic('alba','pixel')}<p><strong>아, 손님! 아까 가져오신 링티제로,<br>지금 1+1이에요. 하나 더 챙겨 드릴게요.</strong><span id="farewell-line" aria-live="polite">${still==='gift'||reduceMotion?markup(farewell(r,model.story)):''}</span></p></div>
      <section class="promo" aria-label="링티제로 1+1 선물">
        <div class="promocopy"><p>링티제로</p><strong>1+1</strong><small>레몬라임맛 + 복숭아맛</small></div>
        ${pic('bottle_lemon','bottle lemon pixel')}${pic('bottle_peach','bottle peach pixel')}
@@ -535,6 +537,7 @@ function wrapped(ctx,text,width){
  }
  if(line)rows.push(line.trimEnd());return rows;
 }
+function wrapWords(ctx,t,w){const ws=t.split(/ (?!해)/);const out=[];let cur='';for(const wd of ws){const tryS=cur?cur+' '+wd:wd;if(ctx.measureText(tryS).width>w&&cur){out.push(cur);cur=wd}else cur=tryS}if(cur)out.push(cur);return out}
 async function storyboard(canvas=document.createElement('canvas')){
  const r=model.result,story=model.story;
  await Promise.all([loaded,document.fonts.load('33px Mulmaru'),document.fonts.load('800 48px Pretendard'),document.fonts.load('400 38px Pretendard')]);
@@ -558,43 +561,44 @@ async function storyboard(canvas=document.createElement('canvas')){
  const dot={pixel:true};
 
  fill(0,0,1080,1920,bg);
- img('alba',63,62,140,182);
- text('수상한 편의점',240,101,34,{...dot,color:pink});
- text(r.who+' 손님이',240,171,57,{...bold,color:white,max:780});
- text('털어놓은 2026년',240,235,58,{...bold,color:white,max:780});
- const storyY=288;
+ const reason=(r.line||'참 바쁜 한 해였겠어요.').replace(/^\s*손님의\s*2026년은[,\s]*/,'').trim();
+ const m=reason.match(/^(.*?)\s*한\s*해(?:였|이었)(?:군요|네요|겠어요)\.?$/);
+ const lead=m?m[1].trim():reason;
+ const line2=r.who+'님께 이걸 드려요.';
+ text('수상한 편의점',left,100,32,{...dot,color:pink});
+ {const h=r.who+'님의 2026년 영수증';let hs=64;font(hs,800);while(hs>40&&x.measureText(h).width>940){hs-=2;font(hs,800)}
+ text(h,left,190,hs,{...bold,color:white,max:940});}
+ const cardY=236,tx=262,tw=right-tx-36;
+ font(40,800);const L=wrapWords(x,lead,tw).slice(0,2);L.push(line2);
+ const cardH=Math.max(206,112+L.length*54);
+ fill(left,cardY,right-left,cardH,white);
+ img('alba',96,cardY+(cardH-170)/2,130,170);
+ text('알바 한마디',tx,cardY+64,27,{...dot,color:'#c2477a'});
+ L.forEach((l,k)=>text(l,tx,cardY+126+k*54,40,{...bold,color:k===L.length-1?'#c2477a':ink,max:tw}));
+ const storyY=cardY+cardH-8;
  const storyH=0;
 
- const grow=p=>Math.round(p*2.1);
+ const grow=p=>Math.round(p*2.9);
  const receiptY=storyY+storyH+32;
- const artH=136+grow(72);
- const artY=receiptY+262+grow(24);
- const rowStep=42+grow(14);
- const rowStart=artY+artH+58;
- const ingredientTop=rowStart+2*rowStep+36;
- const ingredientHeading=ingredientTop+44;
- const ingredientSize=29+grow(2),ingredientLeading=35+grow(8);
- const ingredientEnd=ingredientHeading+ingredientLeading*r.ingredients.length+24;
- const totalY=ingredientEnd+100+grow(6);
- const noteHeading=totalY+8+grow(4);
- const noteY=noteHeading+42;
- const noteSize=28+grow(3),noteLeading=39+grow(7);
- font(noteSize);
- const reason=(r.line||'참 바쁜 한 해였겠어요.').replace(/^\s*손님의\s*2026년은[,\s]*/,'').trim();
- const noteLines=wrapped(x,'손님의 2026년은 '+reason+' 그래서 오늘은 이걸 골라 드렸어요.',innerWidth);
- const receiptEnd=noteY+(noteLines.length-1)*noteLeading+38;
+ const ingredientSize=31+grow(2);let ingredientLeading=35+grow(8);
+ const n=r.ingredients.length,artY0=receiptY+172+grow(24);
+ const base=artY0+430+150+44+ingredientLeading*n+24+80;
+ const left0=Math.max(0,1790-base);
+ const artH=Math.min(430,136+grow(72)+left0),rest=Math.max(0,left0-(artH-(136+grow(72))));
+ const artY=artY0+Math.round(rest*.25);
+ const rowsTop=artY+artH+Math.round(rest*.15);
+ ingredientLeading+=Math.round(rest*.25/n);
+ const ingredientTop=rowsTop+150+Math.round(rest*.15);
+ const ingredientHeading=ingredientTop+44,ingredientEnd=ingredientHeading+ingredientLeading*n+24;
+ const receiptEnd=Math.min(1790,ingredientEnd+80+Math.round(rest*.2));
+ const noteLines=[];
  fill(left,receiptY,right-left,receiptEnd-receiptY,white);
- text('수상한 편의점 영수증',540,receiptY+63,34,{...dot,align:'center'});
- font(27,800);
- const tagW=Math.ceil(x.measureText(r.item).width)+32;
- round(inner,receiptY+91,tagW,42,10,'#211a34');
- text(r.item,inner+16,receiptY+120,27,{...bold,color:white});
- text(r.top,inner,receiptY+166+grow(10),35+grow(3),{...bold,color:muted,max:innerWidth});
+ text(r.top,inner,receiptY+76+grow(10),35+grow(3),{...bold,color:muted,max:innerWidth});
  const foodSize=69+grow(9);
  font(foodSize,800);
  const titleWidth=x.measureText(r.food).width;
  const fitFoodSize=titleWidth>innerWidth?Math.floor(foodSize*innerWidth/titleWidth):foodSize;
- text(r.food,inner,receiptY+237+grow(19),fitFoodSize,bold);
+ text(r.food,inner,receiptY+147+grow(19),fitFoodSize,bold);
 
  const half=innerWidth/2;
  fill(inner,artY,half,artH,'#e7f4c9');
@@ -609,13 +613,11 @@ async function storyboard(canvas=document.createElement('canvas')){
  text('1+1',0,13,36,{...dot,color:white,align:'center'});
  x.restore();
 
- const rows=receiptRows(r);
- rows[0]=[[r.top,r.food].filter(Boolean).join(' '),rows[0][1]];
- rows.forEach(([item,price],i)=>{
-   const rowY=rowStart+i*rowStep;
-   text(item,inner,rowY,32+grow(2),{...bold,max:682});
-   text(price,innerRight,rowY,32+grow(2),{...bold,color:i===1?ink:'#ba386b',align:'right'});
- });
+ const rows=receiptRows(r);rows[0]=[r.food,rows[0][1]];
+ rows.forEach(([item,price],i)=>{const rowY=rowsTop+62+i*52;
+   font(31,800);const iw=x.measureText(item).width;font(31,800);const pw=x.measureText(price).width;
+   text(item,inner,rowY,31,{...bold});text(price,innerRight,rowY,31,{...bold,color:'#ba386b',align:'right'});
+   x.fillStyle='#bdb3c9';for(let px=inner+iw+16;px<innerRight-pw-16;px+=14)x.fillRect(px,rowY-8,4,4);});
  fill(inner,ingredientTop,innerWidth,ingredientEnd-ingredientTop,'#f3edf5');
  text('원재료명',inner+18,ingredientHeading,31,{...bold,color:'#862d59'});
  r.ingredients.forEach(({name,pct},i)=>{
@@ -623,9 +625,7 @@ async function storyboard(canvas=document.createElement('canvas')){
    text(name,inner+18,rowY,ingredientSize,{max:innerWidth-135});
    text(pct+'%',innerRight-18,rowY,ingredientSize,{...bold,align:'right'});
  });
- x.strokeStyle='#aea8b7';x.lineWidth=3;x.setLineDash([11,9]);
- x.beginPath();x.moveTo(inner,totalY-42);x.lineTo(innerRight,totalY-42);x.stroke();x.setLineDash([]);
- text('알바가 이걸 고른 이유',inner,noteHeading,31,{...bold,color:'#862d59'});
+
  noteLines.forEach((line,i)=>text(line,inner,noteY+i*noteLeading,noteSize,{color:ink}));
  for(let px=left;px<right;px+=25){
    x.fillStyle=white;x.beginPath();x.moveTo(px,receiptEnd-1);x.lineTo(Math.min(px+12,right),receiptEnd+12);x.lineTo(Math.min(px+25,right),receiptEnd-1);x.fill();
