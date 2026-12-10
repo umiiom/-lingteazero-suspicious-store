@@ -194,11 +194,8 @@ body:has(.screen.intro){background:#0e0b20}
 .result .result-stack{gap:calc(14px - var(--cut)*.04);bottom:94px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:4px}
 .result .result-stack::-webkit-scrollbar{display:none}
 .result .serve-stage>*{translate:0 calc(var(--cut)*-.4)}
-.gift-stage{height:calc(194px - var(--cut)*.42)}
-.gift-line{top:calc(280px - var(--cut)*.42)}
-.promo{top:calc(386px - var(--cut)*.6)}
-.gift .receipt{top:calc(504px - var(--cut)*.64)}
 .preview canvas{height:calc(583.11px - var(--cut));width:calc((583.11px - var(--cut))*.5625);left:calc(50% - (583.11px - var(--cut))*.28125)}
+.gift.tight .promo{height:80px}.gift.tight .promocopy{transform:scale(.82);transform-origin:0 0}.gift.tight .promo .bottle{height:58px;width:20px;top:9px}.gift.tight .receipt .barcode{display:none}.gift.tight .gift-line{padding:8px 11px;font-size:13px;line-height:17px}
 </style></head>
 <body><main id="mount"><div id="page"></div><p role="status" class="status" id="status"></p></main>
 <script type="module">
@@ -376,11 +373,13 @@ function render(screen){
   if(screen==='result'){const t=view.querySelector('.ticket'),n=$('big-note');const st=view.querySelector('.result-stack'),ac=view.querySelector('.result .actions');if(t&&n&&st&&ac)n.style.top=Math.max(0,Math.min(t.offsetTop+t.offsetHeight-64,st.clientHeight-112-6))+'px';}
   if(screen==='preview') storyboard($('export'));
   if(screen==='gift'){
-    if(still!=='gift'&&!reduceMotion) schedule(()=>{$('farewell-line').textContent=farewell(model.result,model.story)},1460);
+    if(still!=='gift'&&!reduceMotion) schedule(()=>{$('farewell-line').textContent=farewell(model.result,model.story);layoutGift()},1460);
+    layoutGift();requestAnimationFrame(layoutGift);
     prepareFile();
   }
 }
-function fit(){const W=innerWidth,H=innerHeight;let s=Math.min(W/390,1.15);let h=H/s;if(h<660){s=H/660;h=660}if(h>940)h=940;mount.style.setProperty('--scale',s);mount.style.setProperty('--h',Math.round(h)+'px');mount.style.setProperty('--cut',Math.max(0,844-Math.round(h))+'px')}
+function layoutGift(){const v=view.querySelector('.screen.gift');if(!v)return;const st=v.querySelector('.gift-stage'),ln=v.querySelector('.gift-line'),pr=v.querySelector('.promo'),rc=v.querySelector('.receipt'),ac=v.querySelector('.actions');if(!st||!ln||!pr||!rc||!ac)return;v.classList.remove('tight');const calc=()=>ac.offsetTop-75-(11+ln.offsetHeight+12+pr.offsetHeight+14+rc.offsetHeight+16);if(calc()<130)v.classList.add('tight');const rest=11+ln.offsetHeight+12+pr.offsetHeight+14+rc.offsetHeight+16;let sh=Math.max(96,Math.min(194,ac.offsetTop-75-rest));st.style.height=sh+'px';const sc=st.querySelector('.scene');if(sc)sc.style.top=Math.round(-11-(194-sh)*.6)+'px';const bs=Math.min(1,(sh-26)/98);v.querySelectorAll('.gift-bottle').forEach(b=>{b.style.height=Math.round(98*bs)+'px';b.style.width=Math.round(34*bs)+'px'});const fd=st.querySelector('.gift-food');if(fd){fd.style.width=fd.style.height=Math.round(65*Math.min(1,(sh-20)/90))+'px'}let y=75+sh+11;ln.style.top=y+'px';y+=ln.offsetHeight+12;pr.style.top=y+'px';y+=pr.offsetHeight+14;rc.style.top=y+'px'}
+function fit(){const W=innerWidth,H=innerHeight;let s=Math.min(W/390,1.15);let h=H/s;if(h<660){s=H/660;h=660}if(h>940)h=940;mount.style.setProperty('--scale',s);mount.style.setProperty('--h',Math.round(h)+'px');mount.style.setProperty('--cut',Math.max(0,844-Math.round(h))+'px');layoutGift()}
 addEventListener('resize',fit);fit();
 function prepareFile(){
  if(!imageFile) imageFile=storyboard().then(c=>new Promise(resolve=>c.toBlob(b=>resolve(new File([b],'수상한편의점_2026.png',{type:'image/png'})),'image/png')));
