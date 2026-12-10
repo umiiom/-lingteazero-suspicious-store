@@ -167,6 +167,12 @@ body:has(.screen.intro){background:#0e0b20}
 @keyframes caret-blink{50%{opacity:0}}
 .intro .question{display:flex;align-items:center;gap:10px;font-size:32px;top:600px;left:18px}.intro .question[hidden]{display:none}
 .intro .question .q-face{flex:0 0 auto;width:88px;height:77px}
+
+.break-street .door-note{position:absolute;left:186px;top:212px;width:64px;padding:6px 3px 5px;background:#fff4b8;border:2px solid #211a34;box-shadow:2px 3px 0 rgba(0,0,0,.45);color:#211a34;text-align:center;transform:rotate(-5deg);display:grid;gap:1px;animation:note-sway 3s ease-in-out infinite;transform-origin:50% 0}
+.break-street .door-note:before{content:'';position:absolute;left:50%;top:-7px;width:26px;height:9px;margin-left:-13px;background:#ff9eb3;border:1px solid #211a34}
+.break-street .door-note b{font:11px/13px var(--pixel)}
+.break-street .door-note small{font-size:8px;font-weight:700;color:#7a6c86}
+@keyframes note-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-1deg)}}
 </style></head>
 <body><main id="mount"><div id="page"></div><p role="status" class="status" id="status"></p></main>
 <script type="module">
@@ -299,6 +305,7 @@ const screens={
  },
 
  closed:()=>top('영업 종료')+'<div class="street closed-street">'+pic('street','pixel','셔터가 반쯤 내려온 밤 골목 편의점')+'<div class="sign off" aria-label="수상한 편의점, 간판 불이 꺼져 있음"><b>수상한</b><span>편의점</span></div><div class="dim"></div><div class="shutter"></div>'+'</div><p class="voice">많은 분들이 찾아 주셔서<br>오늘 준비한 물건이 다 나갔어요.<br>내일 다시 들러 주세요.</p><h1 class="question">오늘은<br><strong>영업 종료</strong>예요</h1><div class="actions">'+primary('처음으로','data-action="home"')+'</div>',
+ brk:()=>top('잠시 자리 비움')+'<div class="street break-street">'+pic('street','pixel','알바가 잠시 자리를 비운 밤 골목 편의점')+'<div class="sign" aria-label="수상한 편의점"><b>수상한</b><span>편의점</span></div><div class="door-note" role="img" aria-label="문에 붙은 쪽지: 화장실 다녀올게요, 금방 와요"><b>화장실</b><b>다녀올게요!</b><small>- 알바 -</small></div></div><p class="voice">어라, 계산대가 비어 있네.<br>알바가 잠깐 화장실에 갔나 봐요.<br>몇 분만 있다가 다시 들러 주세요.</p><h1 class="question">알바가 잠깐<br><strong>자리 비웠어요</strong></h1><div class="actions">'+primary('다시 들어가 보기','data-go="write"')+button('처음으로','data-action="home"','under')+'</div>',
  preview:()=>top('영수증으로','gift')+'<h1>스토리 이미지 미리보기</h1><canvas id="export" width="1080" height="1920" role="img" aria-label="내 이야기, 상품 정보와 영수증을 담은 스토리 이미지"></canvas><div class="actions">'+primary('이미지 공유','data-action="share"')+button('이미지 저장','data-action="save"','under')+'</div>'
 };
 function render(screen){
@@ -411,6 +418,7 @@ async function requestRecommendation(story,signal){
    signal
  });
  let body=null;try{body=await response.json()}catch(_){}
+ if(body&&body.busy)throw Object.assign(new Error('자리 비움'),{busy:true});
  if(isSoldOut(body,response.status))throw Object.assign(new Error('영업 종료'),{soldOut:true});
  if(!response.ok||!body)throw new Error('추천 요청 실패');
  const {ok,recommendation}=body;
@@ -448,19 +456,20 @@ async function tellStory(){
  const story=model.story.trim();
  const nicknames=['야간 단골','단골 후보','골목 산책러'];
  const who=model.name.trim()||pick(nicknames);
- let soldOut=false;
+ let soldOut=false,busy=false;
  const request=new AbortController();
  pendingRecommendation=request;
  imageFile=null;
  render('loading');
  const timeout=setTimeout(()=>request.abort(),50000);
  const [recommendation]=await Promise.all([
-   requestRecommendation(story,request.signal).catch(e=>{if(e&&e.soldOut)soldOut=true;return null}).finally(()=>clearTimeout(timeout)),
+   requestRecommendation(story,request.signal).catch(e=>{if(e&&e.soldOut)soldOut=true;if(e&&e.busy)busy=true;return null}).finally(()=>clearTimeout(timeout)),
    new Promise(resolve=>setTimeout(resolve,reduceMotion?0:2400))
  ]);
  if(pendingRecommendation!==request)return;
  pendingRecommendation=null;
  if(soldOut){render('closed');return}
+ if(busy){render('brk');return}
  model.result={...(recommendation||ruleBased(story)),who};
  render('result');
  if(!recommendation)announce('AI 추천을 불러오지 못해 사연의 키워드로 골랐어요.');
@@ -608,7 +617,7 @@ async function storyboard(canvas=document.createElement('canvas')){
  text('수상한 편의점 · 링티제로',540,1870,29,{...bold,color:'#c4bbd8',align:'center'});
  return canvas;
 }
-if(still&&['intro','write','loading','result','gift','closed'].includes(still)){
+if(still&&['intro','write','loading','result','gift','closed','brk'].includes(still)){
  model.result={...sampleResult,who:'단골 후보'};
  model.story=still==='write'?'':sample;
  render(still);
