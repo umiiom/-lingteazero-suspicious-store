@@ -217,7 +217,7 @@ let pendingRecommendation=null;
 const model={screen:'intro',story:'',name:'',result:null};
 const sample='올해는 취준하느라 자소서만 마흔 개 넘게 썼다. 서류 탈락 문자에 익숙해질 즈음 처음으로 최종 면접까지 갔는데 아쉽게 떨어졌다. 그래도 스터디 친구들이랑 새벽에 편의점 앞에서 컵라면 먹으며 버틴 덕에 조금은 단단해진 한 해였다.';
 const sampleResult={item:'김밥',line:'자소서는 쌓이고 멘탈은 단단해진 한 해였군요.',top:'자소서 마흔 개 갈아 넣은',food:'꾹꾹 눌러 싼 김밥',intro:'서류는 떨어져도 옆구리는 안 터짐',ingredients:[{name:'쌓여 가는 자소서',pct:45},{name:'아쉬운 최종 면접',pct:35},{name:'새벽 편의점 스터디',pct:20}],taste:{'단맛':2,'짠맛':4,'매운맛':2,'씁쓸함':3},note:'자소서 마흔 개, 그거 아무나 못 써요. 최종 면접까지 간 건 손님이 이미 거의 다 왔다는 뜻이고요. 2027년엔 합격 문자가 제일 먼저 도착하길 빌게요.',gift:'내년엔 꼭 합격 문자 받고, 이거 마시고 힘내세요'};
-const monologue=['올 한 해도 열심히 달렸다.<br>벌써 연말이네.','갑자기 목이 마르네..<br>링티제로라도 한 병 사 가야지.','계산하려고 하는데<br>직원이 날 빤히 쳐다본다.. 뭐지?'];
+const monologue=['올 한 해도 열심히 달렸다.<br>벌써 연말이네.','휴, 오늘도 너무 무리했나.. 목이 바짝 마르네.<br>링티제로라도 한 병 사 가야지.','링티제로를 계산하려는데,<br>직원이 날 빤히 쳐다본다.. 뭐지?'];
 function typeLine(el,html,speed=55){if(!el)return;if(reduceMotion||still){el.innerHTML=html;return}const parts=html.split('<br>');const total=parts.join('').length;let n=0;const tick=()=>{n++;let left=n;const out=[];for(const p of parts){if(left<=0)break;out.push(p.slice(0,left));left-=p.length}el.innerHTML=out.join('<br>')+(n<total?'<i class="caret"></i>':'');if(n<total)schedule(tick,speed)};el.innerHTML='<i class="caret"></i>';schedule(tick,speed)}
 const images={};const loaded=Promise.all(Object.entries(ART).map(([id,src])=>new Promise((done,reject)=>{const im=new Image(); im.onload=done; im.onerror=reject;im.src=src;images[id]=im;})));
 const $=id=>document.getElementById(id);
